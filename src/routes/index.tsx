@@ -173,11 +173,11 @@ const SKILLS: SkillGroupRow[] = [
 ].map((g, i) => ({ ...g, id: `skill-${i}`, sort_order: i, is_visible: true }));
 
 const CERTIFICATIONS = [
-  "Supervised Machine Learning: Regression and Classification — Stanford Online · DeepLearning.AI (Oct 2026)",
-  "Advanced Learning Algorithms — DeepLearning.AI (Oct 2026)",
-  "Unsupervised Learning, Recommenders, Reinforcement Learning — DeepLearning.AI · Stanford Online (Oct 2026)",
-  "Knowledge Management — IIT Kharagpur, NPTEL (Sep 2026)",
-  "Data Science for Engineers — IIT Madras, NPTEL (Mar 2026)",
+  "Supervised Machine Learning: Regression and Classification — Stanford Online · DeepLearning.AI (2026)",
+  "Advanced Learning Algorithms — DeepLearning.AI (2026)",
+  "Unsupervised Learning, Recommenders, Reinforcement Learning — DeepLearning.AI · Stanford Online (2026)",
+  "Knowledge Management — IIT Kharagpur, NPTEL (2026)",
+  "Data Science for Engineers — IIT Madras, NPTEL (2026)",
 ];
 
 const ABOUT_PARAGRAPHS = [
