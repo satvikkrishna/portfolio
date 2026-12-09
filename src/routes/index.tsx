@@ -181,7 +181,7 @@ const CERTIFICATIONS = [
 ];
 
 const ABOUT_PARAGRAPHS = [
-  "I'm Satvik Krishna, co-founder of Ample Technologies, where I work as a GTM engineer, and a Computer Science Engineering student at RV College of Engineering, Bengaluru.",
+  "I'm Satvik Krishna, a GTM engineer at Ample Technologies and a Computer Science Engineering student at RV College of Engineering, Bengaluru.",
   "At Ample I build hey-ample, a lead engine that reasons about which companies would actually buy what a founder sells and shows the evidence behind every answer. Underneath it runs FORGE, the verification engine I designed: over a million companies, each checked on its own website, every fact stored with its source and a verbatim quote. Ample.Vision, our retail computer-vision product, counts a whole shelf from one phone photo.",
   "I like problems where evidence matters. The common thread across my work is measurable honesty: multi-agent systems with citation-grounded output, adversarial critics, blind evaluations, and pipelines that refuse to ship what they can't prove.",
   "I also come from the design side, so I care as much about how something feels as whether it works. Outside of code: strength training and running, cars, and cinematography.",
