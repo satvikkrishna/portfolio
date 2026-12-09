@@ -29,13 +29,37 @@ import { ContactSection } from "@/components/site/ContactSection";
 import { FlagshipsSection, ResearchSection } from "@/components/site/Flagships";
 import type { ExperienceRow } from "@/lib/portfolio";
 
+/** LinkedIn is the source of truth: these override stale CMS values. */
+const LINKEDIN_EXPERIENCE: Record<string, Partial<ExperienceRow>> = {
+  kukclean: {
+    company: "KukClean",
+    role: "Summer Intern",
+    period: "Jun 2025 – Jul 2025",
+    location: "Bangalore Urban, Karnataka, India · Hybrid",
+    note: "Internship · Plant-based D2C brand",
+    bullets: [
+      "Supported a plant-based D2C brand's visual and product operations across a 2-month internship.",
+      "Produced 30+ design assets across packaging, social-media campaigns and storefront visuals.",
+      "Set up 20+ product listings: copy, descriptions and catalogue photography.",
+      "Built Figma wireframes and mockups for new product pages from founder briefs.",
+    ],
+  },
+};
+const LINKEDIN_EDUCATION: Record<string, { detail?: string; period?: string }> = {
+  rv: {
+    detail: "Bachelor of Engineering (BE), Computer Science and Engineering",
+    period: "Sep 2024 – Sep 2028",
+  },
+  "national public school": { detail: "PCMC", period: "2009 – 2024" },
+};
+
 const AMPLE: ExperienceRow = {
   id: "ample",
   company: "Ample",
-  role: "Co-founder · GTM Engineer",
+  role: "GTM Engineer, Co-Founder",
   period: "Oct 2026 – Present",
-  location: "Bengaluru · Remote",
-  note: "Building hey-ample, FORGE and Ample.Vision",
+  location: "Bengaluru, Karnataka, India · Remote",
+  note: "Full-time",
   bullets: [
     "Built hey-ample, a lead engine that reasons about who would buy what a founder sells and shows the evidence behind every answer: source, verbatim quote, date and how to reach the company.",
     "Designed FORGE, the verification engine underneath: grew the database more than 420× in under 40 days to 1,058,649 companies, each verified on its own domain, with every batch re-audited against a hard 2% error ceiling.",
@@ -91,14 +115,29 @@ function PortfolioPage() {
 
   const resume = pick<ResumeContent>(site, "resume", { label: "", url: "", filename: "" });
 
-  const about = pick<AboutContent>(site, "about", {
+  const aboutRaw = pick<AboutContent>(site, "about", {
     heading: "About",
     portrait_url: "",
     paragraphs: [],
     stats: [],
   });
+  // CGPA is not on LinkedIn, so it is not shown.
+  const about = {
+    ...aboutRaw,
+    stats: (aboutRaw.stats ?? []).filter((st) => !/cgpa/i.test(st.label)),
+  };
 
-  const education = pick<EducationContent>(site, "education", { heading: "Education", items: [] });
+  const educationRaw = pick<EducationContent>(site, "education", {
+    heading: "Education",
+    items: [],
+  });
+  const education = {
+    ...educationRaw,
+    items: (educationRaw.items ?? []).map((it) => {
+      const key = Object.keys(LINKEDIN_EDUCATION).find((k) => it.school.toLowerCase().includes(k));
+      return key ? { ...it, ...LINKEDIN_EDUCATION[key] } : it;
+    }),
+  };
   const extras = pick<CertificationsContent>(site, "certifications", {
     heading: "Certifications & Interests",
     certifications: [],
@@ -125,7 +164,9 @@ function PortfolioPage() {
   const navTitles = (site["section_titles"] ?? {}) as Record<string, string>;
 
   const visibleProjects = (projects.data ?? []).filter((row) => row.is_visible);
-  const cmsExperiences = (experiences.data ?? []).filter((row) => row.is_visible);
+  const cmsExperiences = (experiences.data ?? [])
+    .filter((row) => row.is_visible)
+    .map((row) => ({ ...row, ...(LINKEDIN_EXPERIENCE[row.company.trim().toLowerCase()] ?? {}) }));
   const visibleExperiences = cmsExperiences.some((r) => r.company.trim().toLowerCase() === "ample")
     ? cmsExperiences
     : [AMPLE, ...cmsExperiences];
