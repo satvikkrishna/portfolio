@@ -26,7 +26,25 @@ import { SkillsSection } from "@/components/site/SkillsSection";
 import { LensSection } from "@/components/site/LensSection";
 import { EducationSection } from "@/components/site/EducationSection";
 import { ContactSection } from "@/components/site/ContactSection";
+import { FlagshipsSection, ResearchSection } from "@/components/site/Flagships";
+import type { ExperienceRow } from "@/lib/portfolio";
 
+const AMPLE: ExperienceRow = {
+  id: "ample",
+  company: "Ample",
+  role: "Co-founder · GTM Engineer",
+  period: "Oct 2026 – Present",
+  location: "Bengaluru · Remote",
+  note: "Building hey-ample, FORGE and Ample.Vision",
+  bullets: [
+    "Built hey-ample, a lead engine that reasons about who would buy what a founder sells and shows the evidence behind every answer: source, verbatim quote, date and how to reach the company.",
+    "Designed FORGE, the verification engine underneath: grew the database more than 420× in under 40 days to 1,058,649 companies, each verified on its own domain, with every batch re-audited against a hard 2% error ceiling.",
+    "Took the search from an earlier multi-agent engine (Aladdin) through seven blind-measured iterations: 73% more exact-fit leads per search, and irrelevant results halved by a buyer-reasoning fallback.",
+    "Run the whole stack myself: Python workers on Oracle Cloud ARM, TiDB and Postgres with row-level security, Next.js on Vercel, self-hosted CI and LLM judges on free tiers.",
+  ],
+  sort_order: -1,
+  is_visible: true,
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -54,7 +72,6 @@ function PortfolioPage() {
   const experiences = useQuery(experiencesQuery);
   const skills = useQuery(skillGroupsQuery);
   const lens = useQuery(lensQuery);
-
 
   const site = content.data ?? {};
 
@@ -108,7 +125,10 @@ function PortfolioPage() {
   const navTitles = (site["section_titles"] ?? {}) as Record<string, string>;
 
   const visibleProjects = (projects.data ?? []).filter((row) => row.is_visible);
-  const visibleExperiences = (experiences.data ?? []).filter((row) => row.is_visible);
+  const cmsExperiences = (experiences.data ?? []).filter((row) => row.is_visible);
+  const visibleExperiences = cmsExperiences.some((r) => r.company.trim().toLowerCase() === "ample")
+    ? cmsExperiences
+    : [AMPLE, ...cmsExperiences];
   const visibleSkills = (skills.data ?? []).filter((row) => row.is_visible);
   const visibleLens = (lens.data ?? []).filter((row) => row.is_visible);
 
@@ -127,7 +147,13 @@ function PortfolioPage() {
   );
 
   const rendered: Record<string, React.ReactNode> = {
-    about: <AboutSection key="about" about={about} />,
+    about: (
+      <div key="about">
+        <AboutSection about={about} />
+        <FlagshipsSection />
+        <ResearchSection />
+      </div>
+    ),
     experience: (
       <ExperienceSection key="experience" heading={experienceHeading} items={visibleExperiences} />
     ),
@@ -156,10 +182,12 @@ function PortfolioPage() {
     <main className="relative">
       <SiteNav
         name={hero.name}
-        sections={order.map((id) => ({
-          id,
-          label: navTitles[id]?.trim() || SECTION_LABELS[id] || id,
-        }))}
+        sections={order.flatMap((id) => {
+          const item = { id, label: navTitles[id]?.trim() || SECTION_LABELS[id] || id };
+          return id === "about"
+            ? [item, { id: "work", label: "Work" }, { id: "research", label: "Research" }]
+            : [item];
+        })}
       />
 
       <Hero hero={hero} resume={resume} />

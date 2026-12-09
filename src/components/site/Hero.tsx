@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from "motion/react"
 import { Download } from "lucide-react";
 import type { HeroContent, ResumeContent } from "@/lib/portfolio";
 import { useMediaUrl, isAbsoluteUrl } from "@/lib/media";
+import { Rotator } from "./fx";
 
 function num(value: unknown, fallback: number) {
   const parsed = Number(value);
@@ -36,7 +37,11 @@ export function Hero({ hero, resume }: { hero: HeroContent; resume?: ResumeConte
       : resumeUrl;
 
   return (
-    <div id="top" ref={ref} className="hero-text-white relative grain h-[100svh] min-h-[560px] overflow-hidden">
+    <div
+      id="top"
+      ref={ref}
+      className="hero-text-white relative grain h-[100svh] min-h-[560px] overflow-hidden"
+    >
       <motion.div
         style={reduce ? { transform: `scale(${baseZoom})` } : { y: imageY, scale }}
         className="absolute inset-[-10%] bg-panel"
@@ -114,6 +119,24 @@ export function Hero({ hero, resume }: { hero: HeroContent; resume?: ResumeConte
           {hero.kicker}
         </motion.p>
 
+        <motion.a
+          href="#work"
+          initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: 1.05, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 inline-flex items-center gap-3 rounded-full border border-white/35 bg-white/15 px-5 py-2.5 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-transform hover:-translate-y-0.5"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
+          </span>
+          <span className="opacity-80">Now building</span>
+          <Rotator
+            className="font-medium"
+            items={["hey-ample", "FORGE", "JARVIS", "FRIDAY", "DUM-E", "Ample.Vision"]}
+          />
+        </motion.a>
+
         {downloadHref ? (
           <motion.a
             initial={{ opacity: 0, y: 10 }}
@@ -129,7 +152,6 @@ export function Hero({ hero, resume }: { hero: HeroContent; resume?: ResumeConte
           </motion.a>
         ) : null}
       </motion.div>
-
 
       <motion.a
         href="#about"
