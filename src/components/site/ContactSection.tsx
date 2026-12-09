@@ -37,7 +37,8 @@ export function ContactSection({
               href={card.url}
               target={card.url.startsWith("http") ? "_blank" : undefined}
               rel="noreferrer"
-              className="group flex items-center justify-between gap-6 rounded-3xl border border-border bg-card p-7 shadow-soft transition-all hover:-translate-y-1 hover:border-sage hover:shadow-lift"
+              data-tilt
+              className="glass group flex items-center justify-between gap-6 rounded-3xl p-7 transition-shadow hover:shadow-lift"
             >
               <span>
                 <span className="block text-xs uppercase tracking-[0.24em] text-muted-foreground">

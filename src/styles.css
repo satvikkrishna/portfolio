@@ -41,8 +41,10 @@
   --color-clay: var(--clay);
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
-  --shadow-soft: 0 1px 2px oklch(0.35 0.02 130 / 0.05), 0 18px 40px -24px oklch(0.35 0.03 130 / 0.28);
-  --shadow-lift: 0 2px 4px oklch(0.35 0.02 130 / 0.06), 0 34px 70px -32px oklch(0.35 0.04 130 / 0.34);
+  --shadow-soft:
+    0 1px 2px oklch(0.35 0.02 130 / 0.05), 0 18px 40px -24px oklch(0.35 0.03 130 / 0.28);
+  --shadow-lift:
+    0 2px 4px oklch(0.35 0.02 130 / 0.06), 0 34px 70px -32px oklch(0.35 0.04 130 / 0.34);
 }
 
 :root {
@@ -172,6 +174,13 @@
   animation: marquee 42s linear infinite;
 }
 
+.marquee-marks {
+  animation-duration: 34s;
+}
+.marquee-marks:hover {
+  animation-play-state: paused;
+}
+
 @utility marquee-reverse {
   animation: marquee 54s linear infinite reverse;
   &:hover {
@@ -188,7 +197,6 @@
   }
 }
 
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -197,7 +205,6 @@
   .marquee-reverse {
     animation: none;
   }
-
 }
 
 /* ---------- v2: glass + motion layer (palette unchanged) ---------- */
@@ -218,8 +225,39 @@
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid oklch(1 0 0 / 0.12);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), var(--shadow-lift);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14),
+    var(--shadow-lift);
   color: oklch(0.96 0.012 92);
+}
+/* every glass surface catches light under the cursor (CursorLayer sets --mx/--my) */
+.glass::before,
+[data-tilt]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, -20%),
+    oklch(1 0 0 / 0.38),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 350ms ease;
+  z-index: 1;
+}
+.glass:hover::before,
+[data-tilt]:hover::before {
+  opacity: 1;
+}
+[data-tilt] {
+  position: relative;
+}
+/* cursor parallax hook: set --d for depth */
+.cursor-par {
+  translate: calc(var(--cx, 0) * var(--d, 20px)) calc(var(--cy, 0) * var(--d, 20px));
+  transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* pointer-following specular sheen: set --mx/--my on the element */
 @utility sheen {
@@ -229,14 +267,27 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), oklch(1 0 0 / 0.42), transparent 45%);
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 0%),
+      oklch(1 0 0 / 0.42),
+      transparent 45%
+    );
     opacity: var(--sheen, 0);
     transition: opacity 400ms ease;
   }
-  &:hover::before { --sheen: 1; opacity: 1; }
+  &:hover::before {
+    --sheen: 1;
+    opacity: 1;
+  }
 }
 @utility text-shimmer {
-  background-image: linear-gradient(100deg, var(--color-foreground) 30%, var(--color-sage-deep) 45%, var(--color-clay) 52%, var(--color-foreground) 68%);
+  background-image: linear-gradient(
+    100deg,
+    var(--color-foreground) 30%,
+    var(--color-sage-deep) 45%,
+    var(--color-clay) 52%,
+    var(--color-foreground) 68%
+  );
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -256,6 +307,10 @@
   -webkit-mask-image: linear-gradient(180deg, transparent, black 12%, black 88%, transparent);
   mask-image: linear-gradient(180deg, transparent, black 12%, black 88%, transparent);
 }
+.aurora {
+  translate: calc(var(--cx, 0) * -40px) calc(var(--cy, 0) * -40px);
+  transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 .aurora > i {
   position: absolute;
   width: 46vmax;
@@ -266,26 +321,82 @@
   will-change: transform;
   animation: drift 26s ease-in-out infinite alternate;
 }
-.aurora > i:nth-child(1) { background: var(--color-sage); top: -12%; left: -10%; }
-.aurora > i:nth-child(2) { background: oklch(0.86 0.05 70 / 0.8); bottom: -18%; right: -8%; animation-duration: 32s; animation-delay: -8s; }
-.aurora > i:nth-child(3) { background: var(--color-accent); top: 30%; left: 40%; width: 30vmax; height: 30vmax; animation-duration: 22s; animation-delay: -4s; }
+.aurora > i:nth-child(1) {
+  background: var(--color-sage);
+  top: -12%;
+  left: -10%;
+}
+.aurora > i:nth-child(2) {
+  background: oklch(0.86 0.05 70 / 0.8);
+  bottom: -18%;
+  right: -8%;
+  animation-duration: 32s;
+  animation-delay: -8s;
+}
+.aurora > i:nth-child(3) {
+  background: var(--color-accent);
+  top: 30%;
+  left: 40%;
+  width: 30vmax;
+  height: 30vmax;
+  animation-duration: 22s;
+  animation-delay: -4s;
+}
 @keyframes drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(6vmax, 4vmax, 0) scale(1.12); }
-  100% { transform: translate3d(-4vmax, 7vmax, 0) scale(0.95); }
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vmax, 4vmax, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-4vmax, 7vmax, 0) scale(0.95);
+  }
 }
 @keyframes shimmer {
-  0%, 100% { background-position: 100% 0; }
-  50% { background-position: 0% 0; }
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
 }
 @keyframes pulse-ring {
-  0% { transform: scale(0.6); opacity: 0.9; }
-  100% { transform: scale(2.6); opacity: 0; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
-@keyframes dash { to { stroke-dashoffset: -400; } }
-@keyframes scan { 0% { transform: translateY(-10%); } 100% { transform: translateY(1100%); } }
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-.pulse-dot { position: relative; }
+@keyframes dash {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+@keyframes scan {
+  0% {
+    transform: translateY(-10%);
+  }
+  100% {
+    transform: translateY(1100%);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.pulse-dot {
+  position: relative;
+}
 .pulse-dot::after {
   content: "";
   position: absolute;
@@ -294,11 +405,59 @@
   background: inherit;
   animation: pulse-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
-.lane { stroke-dasharray: 6 10; animation: dash 9s linear infinite; }
-.live-blink { animation: blink 1.6s ease-in-out infinite; }
+.lane {
+  stroke-dasharray: 6 10;
+  animation: dash 9s linear infinite;
+}
+.live-blink {
+  animation: blink 1.6s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .aurora > i, .lane, .pulse-dot::after, .live-blink, .text-shimmer { animation: none !important; }
+  .aurora > i,
+  .lane,
+  .pulse-dot::after,
+  .live-blink,
+  .text-shimmer {
+    animation: none !important;
+  }
 }
 @media (max-width: 640px) {
-  .aurora > i { filter: blur(50px); opacity: 0.45; }
+  .aurora > i {
+    filter: blur(50px);
+    opacity: 0.45;
+  }
+}
+
+/* ---------- ambient background: soft palette gradients + faint dot field ---------- */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  inset: -8%;
+  background:
+    radial-gradient(55% 45% at 10% 6%, oklch(0.9 0.04 132 / 0.55), transparent 62%),
+    radial-gradient(45% 40% at 92% 28%, oklch(0.9 0.045 70 / 0.42), transparent 62%),
+    radial-gradient(50% 45% at 70% 96%, oklch(0.89 0.035 145 / 0.45), transparent 64%),
+    radial-gradient(40% 35% at 18% 78%, oklch(0.92 0.03 100 / 0.4), transparent 60%);
+  translate: calc(var(--cx, 0) * -28px) calc(var(--cy, 0) * -28px);
+  transition: translate 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body::after {
+  inset: 0;
+  background-image: radial-gradient(oklch(0.45 0.03 135 / 0.13) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, black, transparent 85%);
+  mask-image: radial-gradient(70% 60% at 50% 40%, black, transparent 85%);
+  translate: calc(var(--cx, 0) * 10px) calc(var(--cy, 0) * 10px);
+  transition: translate 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    translate: none;
+  }
 }

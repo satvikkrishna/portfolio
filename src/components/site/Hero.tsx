@@ -13,7 +13,7 @@ function num(value: unknown, fallback: number) {
 export function Hero({ hero, resume }: { hero: HeroContent; resume?: ResumeContent }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const bg = useMediaUrl(hero.background_url);
+  const bg = useMediaUrl(hero.background_url, 1920);
   const resumeUrl = useMediaUrl(resume?.url);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });

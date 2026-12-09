@@ -3,6 +3,7 @@ import { motion, useInView, useScroll, useTransform, useReducedMotion } from "mo
 import type { AboutContent } from "@/lib/portfolio";
 import { useMediaUrl } from "@/lib/media";
 import { Reveal, Section } from "./Reveal";
+import { CountUp } from "./fx";
 
 function Stat({ label, value, suffix }: { label: string; value: string; suffix: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -16,7 +17,7 @@ function Stat({ label, value, suffix }: { label: string; value: string; suffix: 
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="font-display text-4xl text-foreground"
       >
-        {value}
+        {/^\d+(\.\d+)?$/.test(value) ? <CountUp live to={Number(value)} /> : value}
         <span className="text-xl text-sage-deep">{suffix}</span>
       </motion.p>
       <p className="mt-1 text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
@@ -27,7 +28,7 @@ function Stat({ label, value, suffix }: { label: string; value: string; suffix: 
 export function AboutSection({ about }: { about: AboutContent }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const portrait = useMediaUrl(about.portrait_url);
+  const portrait = useMediaUrl(about.portrait_url, 900);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
 
@@ -68,6 +69,9 @@ export function AboutSection({ about }: { about: AboutContent }) {
                 alt="Satvik Krishna"
                 className="aspect-[4/5] w-full object-cover"
                 loading="lazy"
+                decoding="async"
+                width={800}
+                height={1000}
               />
             ) : (
               <div className="flex aspect-[4/5] w-full items-center justify-center px-8 text-center">

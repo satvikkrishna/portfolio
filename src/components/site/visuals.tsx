@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CountUp, useVisible } from "./fx";
 
 /* ------------------------------------------------------------------ */
@@ -197,7 +197,7 @@ export function GlobeViz({ mode = "jarvis" }: { mode?: "jarvis" | "friday" }) {
 /* ------------------------------------------------------------------ */
 
 const STAGES = [
-  { label: "Verified companies", n: 1058649, note: "5 checks on their own domain" },
+  { label: "Verified companies", n: 1058917, note: "5 checks on their own domain" },
   { label: "Full-text + semantic rank", n: 1500, note: "ICP read with the words it came from" },
   { label: "Re-read live on their sites", n: 90, note: "fresh evidence, quoted" },
   { label: "Judged: would they buy this?", n: 0, note: "one question, one quote each" },
@@ -224,6 +224,7 @@ export function FunnelViz() {
               </span>
               {s.n ? (
                 <CountUp
+                  live
                   to={s.n}
                   className="font-display text-2xl text-foreground sm:text-3xl"
                   duration={2 + i * 0.2}
@@ -376,14 +377,19 @@ export function ShelfViz() {
 }
 
 /* ------------------------------------------------------------------ */
-/* CrowdSense: agents, a live density field and risk tiers            */
+/* CrowdSense: a station concourse, 8 zones, a bottleneck, an action   */
 /* ------------------------------------------------------------------ */
+
+type Phase = "build" | "act" | "clear";
+const TIER_NAMES = ["Normal", "Watch", "Warning", "Critical"];
+const TIER_RGB = ["110,150,112", "205,170,90", "200,120,70", "190,60,50"];
 
 export function CrowdViz() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [wrap, visible] = useVisible<HTMLDivElement>();
   const reduce = useReducedMotion();
   const [tier, setTier] = useState(0);
+  const [phase, setPhase] = useState<Phase>("build");
 
   useEffect(() => {
     const c = canvas.current;
@@ -398,66 +404,288 @@ export function CrowdViz() {
     };
     resize();
     window.addEventListener("resize", resize);
-    const N = window.innerWidth < 700 ? 240 : 420;
-    const exits: [number, number][] = [
-      [0.98, 0.25],
-      [0.98, 0.75],
-      [0.5, 0.02],
-    ];
-    const ag = Array.from({ length: N }, () => ({
-      x: Math.random() * 0.6,
-      y: Math.random(),
-      e: Math.floor(Math.random() * 3),
-      s: 0.0009 + Math.random() * 0.0012,
-    }));
-    const GX = 16,
-      GY = 9;
+
+    const small = window.innerWidth < 700;
+    const CAP = small ? 260 : 400;
+    const T = small ? [22, 40, 58] : [30, 55, 80]; // Z4 head-count thresholds for Watch/Warning/Critical
+    // exits on the floor plan (normalised 0..1)
+    const EX = {
+      A: { x: 1, y: 0.3, rate: 0.5, open: true },
+      B: { x: 0.62, y: 0, rate: 0.6, open: false },
+      C: { x: 1, y: 0.8, rate: 0.32, open: true },
+    };
+    type Key = keyof typeof EX;
+    const tokens: Record<Key, number> = { A: 0, B: 0, C: 0 };
+    type Agent = { x: number; y: number; e: Key; sp: number; slow: number };
+    const ag: Agent[] = [];
+    const GX = 24,
+      GY = 12;
+    const grid = new Uint16Array(GX * GY);
+    const hist: number[] = [];
+    let ph: Phase = "build";
+    let phT = 0;
+    let critT = 0;
+    let normT = 0;
+    let lastTier = -1;
+    let spawnAcc = 0;
     let raf = 0;
-    let frame = 0;
+
+    const pickExit = (a: Agent): Key => {
+      if (ph === "build") return Math.random() < 0.78 ? "A" : "C";
+      let best: Key = "A";
+      let bd = 9;
+      (Object.keys(EX) as Key[]).forEach((k) => {
+        const e = EX[k];
+        if (!e.open) return;
+        const d = Math.hypot(e.x - a.x, e.y - a.y) + (k === "A" ? 0.18 : 0);
+        if (d < bd) {
+          bd = d;
+          best = k;
+        }
+      });
+      return best;
+    };
+    const spawn = () => {
+      const top = Math.random() < 0.5;
+      const a: Agent = {
+        x: 0.01 + Math.random() * 0.05,
+        y: (top ? 0.25 : 0.75) + (Math.random() - 0.5) * 0.26,
+        e: "A",
+        sp: 0.0042 + Math.random() * 0.0022,
+        slow: 0,
+      };
+      a.e = pickExit(a);
+      ag.push(a);
+    };
+    const zoneOf = (x: number, y: number) => Math.min(3, Math.floor(x * 4)) + (y < 0.5 ? 0 : 4);
+
+    const step = () => {
+      phT++;
+      // inflow: trains keep arriving until the system holds them
+      const rate = ph === "build" ? 1.45 : ph === "act" ? 0.22 : 0.9;
+      spawnAcc += rate;
+      while (spawnAcc >= 1 && ag.length < CAP) {
+        spawn();
+        spawnAcc -= 1;
+      }
+      grid.fill(0);
+      for (const a of ag) {
+        const gx = Math.min(GX - 1, Math.floor(a.x * GX));
+        const gy = Math.min(GY - 1, Math.floor(a.y * GY));
+        grid[gy * GX + gx]! += 1;
+      }
+      (Object.keys(EX) as Key[]).forEach((k) => {
+        if (EX[k].open) tokens[k] = Math.min(1.5, tokens[k] + EX[k].rate);
+      });
+      for (let i = ag.length - 1; i >= 0; i--) {
+        const a = ag[i]!;
+        const e = EX[a.e];
+        if (!e.open) a.e = pickExit(a);
+        const tx = EX[a.e].x,
+          ty = EX[a.e].y;
+        const dx = tx - a.x,
+          dy = ty - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 0.05) {
+          if (tokens[a.e] >= 1) {
+            tokens[a.e] -= 1;
+            ag.splice(i, 1);
+            continue;
+          }
+        }
+        const gx = Math.min(GX - 1, Math.floor(a.x * GX));
+        const gy = Math.min(GY - 1, Math.floor(a.y * GY));
+        const local = grid[gy * GX + gx] ?? 0;
+        const k = Math.max(0.12, 1 - Math.max(0, local - 7) / 12);
+        a.slow = 1 - k;
+        const v = a.sp * k;
+        a.x = Math.min(0.995, Math.max(0.005, a.x + (dx / d) * v + (Math.random() - 0.5) * 0.0016));
+        a.y = Math.min(0.99, Math.max(0.01, a.y + (dy / d) * v + (Math.random() - 0.5) * 0.0016));
+      }
+      // focus zone Z4 (top-right)
+      let z4 = 0;
+      for (const a of ag) if (zoneOf(a.x, a.y) === 3) z4++;
+      hist.push(z4);
+      if (hist.length > 360) hist.shift();
+      const t = z4 >= T[2]! ? 3 : z4 >= T[1]! ? 2 : z4 >= T[0]! ? 1 : 0;
+      if (t !== lastTier) {
+        lastTier = t;
+        setTier(t);
+      }
+      if (ph === "build") {
+        critT = t === 3 ? critT + 1 : 0;
+        if (critT > 50 || phT > 1500) {
+          ph = "act";
+          phT = 0;
+          EX.B.open = true;
+          setPhase("act");
+          for (const a of ag) a.e = pickExit(a);
+        }
+      } else if (ph === "act") {
+        normT = t === 0 ? normT + 1 : 0;
+        if ((normT > 80 && phT > 240) || phT > 1500) {
+          ph = "clear";
+          phT = 0;
+          setPhase("clear");
+        }
+      } else if (phT > 200) {
+        ph = "build";
+        phT = 0;
+        normT = 0;
+        critT = 0;
+        EX.B.open = false;
+        setPhase("build");
+        for (const a of ag) a.e = pickExit(a);
+      }
+    };
+
     const draw = () => {
+      if (!reduce) step();
       const W = c.width,
         H = c.height;
+      const pad = 14 * dpr;
+      const floorH = H * 0.72;
+      const fx = (x: number) => pad + x * (W - 2 * pad);
+      const fy = (y: number) => pad + y * (floorH - 2 * pad);
       ctx.clearRect(0, 0, W, H);
-      const grid = new Float32Array(GX * GY);
-      for (const a of ag) {
-        const [ex, ey] = exits[a.e] as [number, number];
-        const dx = ex - a.x,
-          dy = ey - a.y;
-        const d = Math.hypot(dx, dy) || 1;
-        if (!reduce) {
-          a.x += (dx / d) * a.s + (Math.random() - 0.5) * 0.002;
-          a.y += (dy / d) * a.s + (Math.random() - 0.5) * 0.002;
-        }
-        if (d < 0.03) {
-          a.x = Math.random() * 0.25;
-          a.y = Math.random();
-          a.e = Math.random() < 0.55 ? 0 : Math.floor(Math.random() * 3);
-        }
-        const gx = Math.min(GX - 1, Math.max(0, Math.floor(a.x * GX)));
-        const gy = Math.min(GY - 1, Math.max(0, Math.floor(a.y * GY)));
-        grid[gy * GX + gx] = (grid[gy * GX + gx] ?? 0) + 1;
+      // zones
+      const zc = new Array(8).fill(0) as number[];
+      for (const a of ag) zc[zoneOf(a.x, a.y)]! += 1;
+      for (let z = 0; z < 8; z++) {
+        const col = z % 4,
+          row = z < 4 ? 0 : 1;
+        const n = zc[z]!;
+        const zt = n >= T[2]! ? 3 : n >= T[1]! ? 2 : n >= T[0]! ? 1 : 0;
+        ctx.fillStyle = `rgba(${TIER_RGB[zt]},${0.1 + Math.min(1, n / T[2]!) * 0.32})`;
+        const x0 = fx(col / 4),
+          y0 = fy(row / 2),
+          w = fx((col + 1) / 4) - x0,
+          h = fy((row + 1) / 2) - y0;
+        ctx.fillRect(x0, y0, w, h);
+        ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.strokeStyle = z === 3 ? "rgba(40,48,40,0.55)" : "rgba(40,48,40,0.16)";
+        ctx.lineWidth = (z === 3 ? 1.6 : 1) * dpr;
+        ctx.strokeRect(x0, y0, w, h);
+        ctx.setLineDash([]);
+        ctx.font = `${10 * dpr}px ui-monospace, Menlo, monospace`;
+        ctx.fillStyle = "rgba(40,48,40,0.6)";
+        ctx.fillText(`Z${z + 1}`, x0 + 6 * dpr, y0 + 14 * dpr);
+        ctx.fillStyle = "rgba(40,48,40,0.45)";
+        ctx.fillText(String(n), x0 + w - 22 * dpr, y0 + 14 * dpr);
       }
-      const cw = W / GX,
-        ch = H / GY;
-      let peak = 0;
-      for (let i = 0; i < grid.length; i++) {
-        const v = grid[i]! / (N / (GX * GY));
-        peak = Math.max(peak, v);
-        const k = Math.min(1, v / 4);
-        const col = k < 0.5 ? `110,150,112` : k < 0.8 ? `196,150,84` : `200,80,60`;
-        ctx.fillStyle = `rgba(${col},${0.08 + k * 0.5})`;
-        ctx.fillRect((i % GX) * cw + 1, Math.floor(i / GX) * ch + 1, cw - 2, ch - 2);
-      }
-      ctx.fillStyle = "rgba(40,48,40,0.75)";
-      for (const a of ag) ctx.fillRect(a.x * W, a.y * H, 2 * dpr, 2 * dpr);
-      ctx.strokeStyle = "rgba(245,242,232,0.9)";
-      ctx.lineWidth = 2 * dpr;
-      for (const [ex, ey] of exits) {
+      // walls with gaps for exits and platform entrances
+      ctx.strokeStyle = "rgba(40,48,40,0.85)";
+      ctx.lineWidth = 3 * dpr;
+      const gap = 0.06;
+      ctx.beginPath();
+      ctx.moveTo(fx(0), fy(0));
+      ctx.lineTo(fx(EX.B.x - gap), fy(0));
+      ctx.moveTo(fx(EX.B.x + gap), fy(0));
+      ctx.lineTo(fx(1), fy(0));
+      ctx.lineTo(fx(1), fy(EX.A.y - gap * 1.6));
+      ctx.moveTo(fx(1), fy(EX.A.y + gap * 1.6));
+      ctx.lineTo(fx(1), fy(EX.C.y - gap * 1.4));
+      ctx.moveTo(fx(1), fy(EX.C.y + gap * 1.4));
+      ctx.lineTo(fx(1), fy(1));
+      ctx.lineTo(fx(0), fy(1));
+      ctx.lineTo(fx(0), fy(0.86));
+      ctx.moveTo(fx(0), fy(0.64));
+      ctx.lineTo(fx(0), fy(0.36));
+      ctx.moveTo(fx(0), fy(0.14));
+      ctx.lineTo(fx(0), fy(0));
+      ctx.stroke();
+      // exit B door
+      if (!EX.B.open) {
+        ctx.strokeStyle = "rgb(190,60,50)";
+        ctx.lineWidth = 4 * dpr;
         ctx.beginPath();
-        ctx.arc(ex * W, ey * H, 7 * dpr, 0, Math.PI * 2);
+        ctx.moveTo(fx(EX.B.x - gap), fy(0));
+        ctx.lineTo(fx(EX.B.x + gap), fy(0));
         ctx.stroke();
       }
-      if (frame++ % 30 === 0) setTier(peak > 5 ? 3 : peak > 4 ? 2 : peak > 3 ? 1 : 0);
+      ctx.font = `600 ${10 * dpr}px ui-monospace, Menlo, monospace`;
+      ctx.fillStyle = "rgba(40,48,40,0.85)";
+      ctx.fillText("EXIT A", fx(1) - 48 * dpr, fy(EX.A.y) + 4 * dpr);
+      ctx.fillText("EXIT C", fx(1) - 48 * dpr, fy(EX.C.y) + 4 * dpr);
+      ctx.fillStyle = EX.B.open ? "rgb(60,120,70)" : "rgb(190,60,50)";
+      ctx.fillText(
+        EX.B.open ? "EXIT B · OPEN" : "EXIT B · CLOSED",
+        fx(EX.B.x) - 40 * dpr,
+        fy(0) + 16 * dpr,
+      );
+      ctx.fillStyle = "rgba(40,48,40,0.55)";
+      ctx.fillText("▶ PLATFORM 1", fx(0) + 6 * dpr, fy(0.25) + 4 * dpr);
+      ctx.fillText("▶ PLATFORM 2", fx(0) + 6 * dpr, fy(0.75) + 4 * dpr);
+      // people
+      for (const a of ag) {
+        ctx.fillStyle =
+          a.slow > 0.6
+            ? "rgba(190,60,50,0.9)"
+            : a.slow > 0.3
+              ? "rgba(200,120,70,0.9)"
+              : "rgba(40,56,44,0.8)";
+        ctx.fillRect(fx(a.x) - dpr, fy(a.y) - dpr, 2.2 * dpr, 2.2 * dpr);
+      }
+      // forecast strip: Z4 head count, tier lines, 5 s and 45 s projections
+      const cy0 = floorH + 6 * dpr,
+        ch = H - cy0 - 8 * dpr,
+        cx0 = pad,
+        cw = W - 2 * pad;
+      const maxV = T[2]! * 1.5;
+      const Y = (v: number) => cy0 + ch - Math.min(1, v / maxV) * ch;
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.fillRect(cx0, cy0, cw, ch);
+      T.forEach((th, k) => {
+        ctx.strokeStyle = `rgba(${TIER_RGB[k + 1]},0.6)`;
+        ctx.setLineDash([3 * dpr, 4 * dpr]);
+        ctx.lineWidth = dpr;
+        ctx.beginPath();
+        ctx.moveTo(cx0, Y(th));
+        ctx.lineTo(cx0 + cw, Y(th));
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      const nowX = cx0 + cw * 0.72;
+      const stepX = (nowX - cx0) / 360;
+      ctx.strokeStyle = "rgba(40,48,40,0.85)";
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.beginPath();
+      hist.forEach((v, k) => {
+        const x = nowX - (hist.length - 1 - k) * stepX;
+        if (k === 0) ctx.moveTo(x, Y(v));
+        else ctx.lineTo(x, Y(v));
+      });
+      ctx.stroke();
+      if (hist.length > 60) {
+        const n = 60,
+          last = hist[hist.length - 1]!,
+          first = hist[hist.length - n]!;
+        const slope = (last - first) / n;
+        const proj = (f: number) => Math.max(0, last + slope * f);
+        ctx.setLineDash([5 * dpr, 4 * dpr]);
+        ctx.strokeStyle = "rgba(200,120,70,0.95)";
+        ctx.beginPath();
+        ctx.moveTo(nowX, Y(last));
+        ctx.lineTo(nowX + cw * 0.08, Y(proj(300)));
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(200,120,70,0.45)";
+        ctx.beginPath();
+        ctx.moveTo(nowX + cw * 0.08, Y(proj(300)));
+        ctx.lineTo(cx0 + cw, Y(proj(2700 * 0.25)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = "rgba(40,48,40,0.3)";
+      ctx.beginPath();
+      ctx.moveTo(nowX, cy0);
+      ctx.lineTo(nowX, cy0 + ch);
+      ctx.stroke();
+      ctx.font = `${9 * dpr}px ui-monospace, Menlo, monospace`;
+      ctx.fillStyle = "rgba(40,48,40,0.6)";
+      ctx.fillText("Z4 HEAD COUNT", cx0 + 6 * dpr, cy0 + 12 * dpr);
+      ctx.fillText("NOW", nowX + 4 * dpr, cy0 + 12 * dpr);
+      ctx.fillText("+5 s", nowX + cw * 0.08 - 10 * dpr, cy0 + ch - 4 * dpr);
+      ctx.fillText("+45 s", cx0 + cw - 34 * dpr, cy0 + ch - 4 * dpr);
       raf = requestAnimationFrame(draw);
     };
     draw();
@@ -467,31 +695,57 @@ export function CrowdViz() {
     };
   }, [visible, reduce]);
 
-  const tiers = ["Normal", "Watch", "Warning", "Critical"];
   return (
     <div ref={wrap} className="relative h-full w-full">
       <canvas
         ref={canvas}
-        className="h-full w-full rounded-2xl"
+        className="h-full w-full rounded-2xl bg-[oklch(0.97_0.01_92)]"
         role="img"
-        aria-label="Simulated crowd moving to exits with a live density heatmap"
+        aria-label="Simulated station concourse: crowds build at Exit A until zone 4 turns critical, CrowdSense opens Exit B and holds incoming trains, and the zone recovers"
       />
-      <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-        {tiers.map((t, i) => (
+      <div className="absolute left-3 top-[calc(72%-2.2rem)] flex flex-wrap items-center gap-1.5">
+        <span className="mono text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
+          Z4
+        </span>
+        {TIER_NAMES.map((t, i) => (
           <span
             key={t}
-            className={`mono rounded-full px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.12em] transition-all ${
-              i === tier ? "bg-foreground text-background" : "glass text-muted-foreground"
+            className={`mono rounded-full px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.12em] transition-all duration-300 ${
+              i === tier ? "text-white" : "bg-white/70 text-muted-foreground"
             }`}
+            style={i === tier ? { background: `rgb(${TIER_RGB[i]})` } : undefined}
           >
             {t}
           </span>
         ))}
       </div>
-      <div className="glass mono absolute bottom-3 right-3 rounded-xl px-3 py-1.5 text-[0.65rem] text-foreground">
-        <span className="live-blink mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[oklch(0.6_0.15_30)]" />
-        16+ FPS · 60 ms / frame · CPU
-      </div>
+      <AnimatePresence>
+        {phase !== "build" ? (
+          <motion.div
+            key={phase}
+            initial={{ opacity: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="glass absolute right-3 top-8 max-w-[15rem] rounded-xl px-3 py-2 text-[0.72rem] leading-snug text-foreground"
+          >
+            <div className="mono relative z-10 mb-1 text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
+              #crowd-ops · CrowdSense
+            </div>
+            {phase === "act" ? (
+              <div className="relative z-10">
+                <strong className="text-[rgb(190,60,50)]">Z4 critical.</strong> Open Exit B now;
+                hold incoming trains at Platform 1 and 2.
+              </div>
+            ) : (
+              <div className="relative z-10">
+                <strong className="text-[rgb(60,120,70)]">Z4 back to normal.</strong> Exit B can
+                close; resume arrivals.
+              </div>
+            )}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

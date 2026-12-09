@@ -1,396 +1,384 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
-  }
+    PostgrestVersion: "14.15";
+  };
   public: {
     Tables: {
       experiences: {
         Row: {
-          bullets: string[]
-          company: string
-          created_at: string
-          id: string
-          is_visible: boolean
-          location: string
-          note: string
-          period: string
-          role: string
-          sort_order: number
-          updated_at: string
-        }
+          bullets: string[];
+          company: string;
+          created_at: string;
+          id: string;
+          is_visible: boolean;
+          location: string;
+          note: string;
+          period: string;
+          role: string;
+          sort_order: number;
+          updated_at: string;
+        };
         Insert: {
-          bullets?: string[]
-          company?: string
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          location?: string
-          note?: string
-          period?: string
-          role?: string
-          sort_order?: number
-          updated_at?: string
-        }
+          bullets?: string[];
+          company?: string;
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          location?: string;
+          note?: string;
+          period?: string;
+          role?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
         Update: {
-          bullets?: string[]
-          company?: string
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          location?: string
-          note?: string
-          period?: string
-          role?: string
-          sort_order?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          bullets?: string[];
+          company?: string;
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          location?: string;
+          note?: string;
+          period?: string;
+          role?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       gallery_images: {
         Row: {
-          alt: string
-          caption: string
-          created_at: string
-          id: string
-          is_visible: boolean
-          sort_order: number
-          updated_at: string
-          url: string
-        }
+          alt: string;
+          caption: string;
+          created_at: string;
+          id: string;
+          is_visible: boolean;
+          sort_order: number;
+          updated_at: string;
+          url: string;
+        };
         Insert: {
-          alt?: string
-          caption?: string
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          sort_order?: number
-          updated_at?: string
-          url?: string
-        }
+          alt?: string;
+          caption?: string;
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+          url?: string;
+        };
         Update: {
-          alt?: string
-          caption?: string
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          sort_order?: number
-          updated_at?: string
-          url?: string
-        }
-        Relationships: []
-      }
+          alt?: string;
+          caption?: string;
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
       lens_images: {
         Row: {
-          alt: string
-          caption: string
-          created_at: string
-          id: string
-          is_visible: boolean
-          sort_order: number
-          updated_at: string
-          url: string
-        }
+          alt: string;
+          caption: string;
+          created_at: string;
+          id: string;
+          is_visible: boolean;
+          sort_order: number;
+          updated_at: string;
+          url: string;
+        };
         Insert: {
-          alt?: string
-          caption?: string
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          sort_order?: number
-          updated_at?: string
-          url?: string
-        }
+          alt?: string;
+          caption?: string;
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+          url?: string;
+        };
         Update: {
-          alt?: string
-          caption?: string
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          sort_order?: number
-          updated_at?: string
-          url?: string
-        }
-        Relationships: []
-      }
+          alt?: string;
+          caption?: string;
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
       projects: {
         Row: {
-          bullets: string[]
-          cover_url: string
-          created_at: string
-          github_url: string
-          id: string
-          images: string[]
-          is_visible: boolean
-          live_url: string
-          period: string
-          role: string
-          sort_order: number
-          subtitle: string
-          summary: string
-          tech: string[]
-          title: string
-          updated_at: string
-          video_url: string
-        }
+          bullets: string[];
+          cover_url: string;
+          created_at: string;
+          github_url: string;
+          id: string;
+          images: string[];
+          is_visible: boolean;
+          live_url: string;
+          period: string;
+          role: string;
+          sort_order: number;
+          subtitle: string;
+          summary: string;
+          tech: string[];
+          title: string;
+          updated_at: string;
+          video_url: string;
+        };
         Insert: {
-          bullets?: string[]
-          cover_url?: string
-          created_at?: string
-          github_url?: string
-          id?: string
-          images?: string[]
-          is_visible?: boolean
-          live_url?: string
-          period?: string
-          role?: string
-          sort_order?: number
-          subtitle?: string
-          summary?: string
-          tech?: string[]
-          title?: string
-          updated_at?: string
-          video_url?: string
-        }
+          bullets?: string[];
+          cover_url?: string;
+          created_at?: string;
+          github_url?: string;
+          id?: string;
+          images?: string[];
+          is_visible?: boolean;
+          live_url?: string;
+          period?: string;
+          role?: string;
+          sort_order?: number;
+          subtitle?: string;
+          summary?: string;
+          tech?: string[];
+          title?: string;
+          updated_at?: string;
+          video_url?: string;
+        };
         Update: {
-          bullets?: string[]
-          cover_url?: string
-          created_at?: string
-          github_url?: string
-          id?: string
-          images?: string[]
-          is_visible?: boolean
-          live_url?: string
-          period?: string
-          role?: string
-          sort_order?: number
-          subtitle?: string
-          summary?: string
-          tech?: string[]
-          title?: string
-          updated_at?: string
-          video_url?: string
-        }
-        Relationships: []
-      }
+          bullets?: string[];
+          cover_url?: string;
+          created_at?: string;
+          github_url?: string;
+          id?: string;
+          images?: string[];
+          is_visible?: boolean;
+          live_url?: string;
+          period?: string;
+          role?: string;
+          sort_order?: number;
+          subtitle?: string;
+          summary?: string;
+          tech?: string[];
+          title?: string;
+          updated_at?: string;
+          video_url?: string;
+        };
+        Relationships: [];
+      };
       site_content: {
         Row: {
-          key: string
-          updated_at: string
-          value: Json
-        }
+          key: string;
+          updated_at: string;
+          value: Json;
+        };
         Insert: {
-          key: string
-          updated_at?: string
-          value?: Json
-        }
+          key: string;
+          updated_at?: string;
+          value?: Json;
+        };
         Update: {
-          key?: string
-          updated_at?: string
-          value?: Json
-        }
-        Relationships: []
-      }
+          key?: string;
+          updated_at?: string;
+          value?: Json;
+        };
+        Relationships: [];
+      };
       skill_groups: {
         Row: {
-          created_at: string
-          id: string
-          is_visible: boolean
-          items: string[]
-          name: string
-          sort_order: number
-          updated_at: string
-        }
+          created_at: string;
+          id: string;
+          is_visible: boolean;
+          items: string[];
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
         Insert: {
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          items?: string[]
-          name?: string
-          sort_order?: number
-          updated_at?: string
-        }
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          items?: string[];
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          is_visible?: boolean
-          items?: string[]
-          name?: string
-          sort_order?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          id?: string;
+          is_visible?: boolean;
+          items?: string[];
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at: string;
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at?: string;
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-    }
+          created_at?: string;
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
-      claim_admin: { Args: never; Returns: boolean }
+      claim_admin: { Args: never; Returns: boolean };
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      is_admin: { Args: never; Returns: boolean }
-    }
+          _role: Database["public"]["Enums"]["app_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
+      is_admin: { Args: never; Returns: boolean };
+    };
     Enums: {
-      app_role: "admin" | "user"
-    }
+      app_role: "admin" | "user";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -398,4 +386,4 @@ export const Constants = {
       app_role: ["admin", "user"],
     },
   },
-} as const
+} as const;

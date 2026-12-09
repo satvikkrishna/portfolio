@@ -10,10 +10,25 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  arrayMove,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { supabase } from "@/integrations/supabase/client";
-import { Button, ColorInput, Field, LinesInput, MediaField, Panel, TextArea, TextInput, cleanLines } from "./ui";
+import {
+  Button,
+  ColorInput,
+  Field,
+  LinesInput,
+  MediaField,
+  Panel,
+  TextArea,
+  TextInput,
+  cleanLines,
+} from "./ui";
 import { THEME_VARS } from "@/components/site/ThemeStyle";
 import { DEFAULT_SECTION_ORDER, SECTION_LABELS, type SiteContent } from "@/lib/portfolio";
 
@@ -79,14 +94,18 @@ function ObjectListEditor({
                     rows={3}
                     value={item[field.key] ?? ""}
                     onChange={(next) =>
-                      onChange(items.map((it, i) => (i === index ? { ...it, [field.key]: next } : it)))
+                      onChange(
+                        items.map((it, i) => (i === index ? { ...it, [field.key]: next } : it)),
+                      )
                     }
                   />
                 ) : (
                   <TextInput
                     value={item[field.key] ?? ""}
                     onChange={(next) =>
-                      onChange(items.map((it, i) => (i === index ? { ...it, [field.key]: next } : it)))
+                      onChange(
+                        items.map((it, i) => (i === index ? { ...it, [field.key]: next } : it)),
+                      )
                     }
                   />
                 )}
@@ -170,10 +189,16 @@ export function HeroEditor({ content }: { content: SiteContent }) {
         <TextInput value={draft.name ?? ""} onChange={(v) => setDraft({ ...draft, name: v })} />
       </Field>
       <Field label="Eyebrow (small text above name)">
-        <TextInput value={draft.eyebrow ?? ""} onChange={(v) => setDraft({ ...draft, eyebrow: v })} />
+        <TextInput
+          value={draft.eyebrow ?? ""}
+          onChange={(v) => setDraft({ ...draft, eyebrow: v })}
+        />
       </Field>
       <Field label="Tagline">
-        <TextInput value={draft.tagline ?? ""} onChange={(v) => setDraft({ ...draft, tagline: v })} />
+        <TextInput
+          value={draft.tagline ?? ""}
+          onChange={(v) => setDraft({ ...draft, tagline: v })}
+        />
       </Field>
       <Field label="Kicker (small text below tagline)">
         <TextInput value={draft.kicker ?? ""} onChange={(v) => setDraft({ ...draft, kicker: v })} />
@@ -236,7 +261,10 @@ export function AboutEditor({ content }: { content: SiteContent }) {
   return (
     <Panel title="About">
       <Field label="Heading">
-        <TextInput value={draft.heading ?? ""} onChange={(v) => setDraft({ ...draft, heading: v })} />
+        <TextInput
+          value={draft.heading ?? ""}
+          onChange={(v) => setDraft({ ...draft, heading: v })}
+        />
       </Field>
       <MediaField
         label="Portrait photo"
@@ -294,7 +322,10 @@ export function HeadingEditor({
   return (
     <Panel title={title}>
       <Field label="Heading">
-        <TextInput value={draft.heading ?? ""} onChange={(v) => setDraft({ ...draft, heading: v })} />
+        <TextInput
+          value={draft.heading ?? ""}
+          onChange={(v) => setDraft({ ...draft, heading: v })}
+        />
       </Field>
       {withIntro ? (
         <Field label="Intro">
@@ -320,7 +351,10 @@ export function EducationEditor({ content }: { content: SiteContent }) {
   return (
     <Panel title="Education">
       <Field label="Heading">
-        <TextInput value={draft.heading ?? ""} onChange={(v) => setDraft({ ...draft, heading: v })} />
+        <TextInput
+          value={draft.heading ?? ""}
+          onChange={(v) => setDraft({ ...draft, heading: v })}
+        />
       </Field>
       <ObjectListEditor
         items={draft.items ?? []}
@@ -365,10 +399,16 @@ export function ExtrasEditor({ content }: { content: SiteContent }) {
         />
       </Field>
       <Field label="Interests">
-        <LinesInput value={draft.interests ?? []} onChange={(v) => setDraft({ ...draft, interests: v })} />
+        <LinesInput
+          value={draft.interests ?? []}
+          onChange={(v) => setDraft({ ...draft, interests: v })}
+        />
       </Field>
       <Field label="Languages">
-        <LinesInput value={draft.languages ?? []} onChange={(v) => setDraft({ ...draft, languages: v })} />
+        <LinesInput
+          value={draft.languages ?? []}
+          onChange={(v) => setDraft({ ...draft, languages: v })}
+        />
       </Field>
       <SaveRow
         onSave={async () => {
@@ -398,7 +438,10 @@ export function ContactEditor({ content }: { content: SiteContent }) {
   return (
     <Panel title="Contact">
       <Field label="Heading">
-        <TextInput value={draft.heading ?? ""} onChange={(v) => setDraft({ ...draft, heading: v })} />
+        <TextInput
+          value={draft.heading ?? ""}
+          onChange={(v) => setDraft({ ...draft, heading: v })}
+        />
       </Field>
       <Field label="Intro">
         <TextArea value={draft.intro ?? ""} onChange={(v) => setDraft({ ...draft, intro: v })} />
@@ -426,7 +469,9 @@ export function ContactEditor({ content }: { content: SiteContent }) {
 
 export function FooterMetaEditor({ content }: { content: SiteContent }) {
   const queryClient = useQueryClient();
-  const [footer, setFooter] = useDraft((content["footer"] ?? {}) as { left?: string; right?: string });
+  const [footer, setFooter] = useDraft(
+    (content["footer"] ?? {}) as { left?: string; right?: string },
+  );
   const [meta, setMeta] = useDraft(
     (content["meta"] ?? {}) as { title?: string; description?: string },
   );
@@ -437,13 +482,19 @@ export function FooterMetaEditor({ content }: { content: SiteContent }) {
         <TextInput value={footer.left ?? ""} onChange={(v) => setFooter({ ...footer, left: v })} />
       </Field>
       <Field label="Footer right">
-        <TextInput value={footer.right ?? ""} onChange={(v) => setFooter({ ...footer, right: v })} />
+        <TextInput
+          value={footer.right ?? ""}
+          onChange={(v) => setFooter({ ...footer, right: v })}
+        />
       </Field>
       <Field label="Page title">
         <TextInput value={meta.title ?? ""} onChange={(v) => setMeta({ ...meta, title: v })} />
       </Field>
       <Field label="Page description">
-        <TextArea value={meta.description ?? ""} onChange={(v) => setMeta({ ...meta, description: v })} />
+        <TextArea
+          value={meta.description ?? ""}
+          onChange={(v) => setMeta({ ...meta, description: v })}
+        />
       </Field>
       <SaveRow
         onSave={async () => {
@@ -480,12 +531,10 @@ function SortableSection({
         <GripVertical className="h-4 w-4" />
       </button>
       <div className="flex-1">
-        <TextInput
-          value={title}
-          onChange={onTitleChange}
-          placeholder={SECTION_LABELS[id] ?? id}
-        />
-        <p className={`mt-1 text-[11px] uppercase tracking-[0.18em] ${hidden ? "text-muted-foreground line-through" : "text-muted-foreground"}`}>
+        <TextInput value={title} onChange={onTitleChange} placeholder={SECTION_LABELS[id] ?? id} />
+        <p
+          className={`mt-1 text-[11px] uppercase tracking-[0.18em] ${hidden ? "text-muted-foreground line-through" : "text-muted-foreground"}`}
+        >
           {id}
         </p>
       </div>
@@ -508,11 +557,7 @@ export function SectionsEditor({ content }: { content: SiteContent }) {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     setOrder(
-      arrayMove(
-        order,
-        order.indexOf(active.id as string),
-        order.indexOf(over.id as string),
-      ),
+      arrayMove(order, order.indexOf(active.id as string), order.indexOf(over.id as string)),
     );
   };
 
@@ -546,7 +591,6 @@ export function SectionsEditor({ content }: { content: SiteContent }) {
     </Panel>
   );
 }
-
 
 const THEME_FALLBACKS: Record<string, string> = {
   background: "#f5f0e8",

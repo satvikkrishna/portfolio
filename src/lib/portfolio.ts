@@ -52,7 +52,6 @@ export type GalleryRow = {
 
 export type LensRow = GalleryRow;
 
-
 export type HeroContent = {
   name: string;
   eyebrow: string;
@@ -128,8 +127,6 @@ export const DEFAULT_SECTION_ORDER = [
   "contact",
 ];
 
-
-
 async function fetchSiteContent(): Promise<SiteContent> {
   const { data, error } = await supabase.from("site_content").select("key, value");
   if (error) throw error;
@@ -181,8 +178,6 @@ export const skillGroupsQuery = queryOptions({
   },
 });
 
-
-
 export const lensQuery = queryOptions({
   queryKey: ["lens_images"],
   queryFn: async (): Promise<LensRow[]> => {
@@ -194,8 +189,6 @@ export const lensQuery = queryOptions({
     return (data ?? []) as LensRow[];
   },
 });
-
-
 
 export function pick<T>(content: SiteContent, key: string, fallback: T): T {
   const value = content[key];

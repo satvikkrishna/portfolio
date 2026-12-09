@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 const YEAR = 60 * 60 * 24 * 365;
 
 export function isAbsoluteUrl(value?: string | null) {
-  return !!value && /^(https?:|data:|blob:)/i.test(value);
+  return !!value && /^(https?:|data:|blob:|\/)/i.test(value);
 }
 
 /**
@@ -12,17 +12,22 @@ export function isAbsoluteUrl(value?: string | null) {
  * path inside the private `media` storage bucket. Bucket paths are turned into
  * signed URLs on demand.
  */
-export function useMediaUrl(value?: string | null) {
+export function useMediaUrl(value?: string | null, width?: number) {
   const enabled = !!value && !isAbsoluteUrl(value);
 
   const { data } = useQuery({
-    queryKey: ["media-url", value],
+    queryKey: ["media-url", value, width ?? 0],
     enabled,
     staleTime: 1000 * 60 * 30,
     queryFn: async () => {
-      const { data, error } = await supabase.storage
-        .from("media")
-        .createSignedUrl(value as string, YEAR);
+      const { data, error } = await supabase.storage.from("media").createSignedUrl(
+        value as string,
+        YEAR,
+        // resized + recompressed by Supabase (served as WebP where the browser accepts it)
+        width && /\.(jpe?g|png|webp)$/i.test(value as string)
+          ? { transform: { width, quality: 72, resize: "contain" } }
+          : undefined,
+      );
       if (error) throw error;
       return data.signedUrl;
     },
@@ -38,15 +43,17 @@ export function MediaImage({
   alt,
   className,
   loading = "lazy",
+  width = 1000,
 }: {
   value?: string | null;
   alt: string;
   className?: string;
   loading?: "lazy" | "eager";
+  width?: number;
 }) {
-  const url = useMediaUrl(value);
+  const url = useMediaUrl(value, width);
   if (!url) return null;
-  return <img src={url} alt={alt} className={className} loading={loading} />;
+  return <img src={url} alt={alt} className={className} loading={loading} decoding="async" />;
 }
 
 export function MediaVideo({
@@ -87,5 +94,14 @@ export function MediaVideo({
     );
   }
 
-  return <video className={className} src={url} poster={poster} controls playsInline preload="metadata" />;
+  return (
+    <video
+      className={className}
+      src={url}
+      poster={poster}
+      controls
+      playsInline
+      preload="metadata"
+    />
+  );
 }

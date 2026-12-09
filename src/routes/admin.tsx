@@ -8,7 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import {
   experiencesQuery,
-  
   lensQuery,
   projectsQuery,
   siteContentQuery,
@@ -86,7 +85,9 @@ function SignIn() {
             <TextInput value={email} onChange={setEmail} placeholder="you@example.com" />
           </Field>
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Password</span>
+            <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Password
+            </span>
             <input
               type="password"
               value={password}
@@ -107,7 +108,10 @@ function SignIn() {
             {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
           </button>
         </div>
-        <Link to="/" className="mt-6 inline-block text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/"
+          className="mt-6 inline-block text-xs text-muted-foreground hover:text-foreground"
+        >
           ← Back to site
         </Link>
       </div>
@@ -144,9 +148,8 @@ function AdminPage() {
   const projects = useQuery({ ...projectsQuery, enabled: !!session });
   const experiences = useQuery({ ...experiencesQuery, enabled: !!session });
   const skills = useQuery({ ...skillGroupsQuery, enabled: !!session });
-  
-  const lens = useQuery({ ...lensQuery, enabled: !!session });
 
+  const lens = useQuery({ ...lensQuery, enabled: !!session });
 
   if (!ready) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
   if (!session) return <SignIn />;
@@ -208,7 +211,14 @@ function AdminPage() {
           queryKey="experiences"
           rows={(experiences.data ?? []) as never}
           labelKey="company"
-          newRow={{ company: "New role", role: "", period: "", location: "", note: "", bullets: [] }}
+          newRow={{
+            company: "New role",
+            role: "",
+            period: "",
+            location: "",
+            note: "",
+            bullets: [],
+          }}
           fields={[
             { key: "company", label: "Company", type: "text" },
             { key: "role", label: "Role", type: "text" },
@@ -275,9 +285,6 @@ function AdminPage() {
           ]}
         />
 
-
-
-
         <HeadingEditor content={site} contentKey="lens" title="Lens section heading" withIntro />
         <TableEditor
           title="Lens photos (auto-scrolling)"
@@ -292,7 +299,6 @@ function AdminPage() {
             { key: "alt", label: "Alt text", type: "text" },
           ]}
         />
-
 
         <EducationEditor content={site} />
         <ExtrasEditor content={site} />

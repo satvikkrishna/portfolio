@@ -14,7 +14,8 @@ function ProjectDetail({ project, onClose }: { project: ProjectRow; onClose: () 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowRight" && images.length) setIndex((i) => (i + 1) % images.length);
-      if (event.key === "ArrowLeft" && images.length) setIndex((i) => (i - 1 + images.length) % images.length);
+      if (event.key === "ArrowLeft" && images.length)
+        setIndex((i) => (i - 1 + images.length) % images.length);
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -103,10 +104,12 @@ function ProjectDetail({ project, onClose }: { project: ProjectRow; onClose: () 
                 onClick={() => setIndex(imageIndex)}
                 aria-label={`Show image ${imageIndex + 1}`}
                 className={`shrink-0 overflow-hidden rounded-xl border transition-all ${
-                  imageIndex === index ? "border-sage-deep opacity-100" : "border-border opacity-60 hover:opacity-90"
+                  imageIndex === index
+                    ? "border-sage-deep opacity-100"
+                    : "border-border opacity-60 hover:opacity-90"
                 }`}
               >
-                <MediaImage value={image} alt="" className="h-16 w-24 object-cover" />
+                <MediaImage value={image} alt="" width={240} className="h-16 w-24 object-cover" />
               </button>
             ))}
           </div>
@@ -114,18 +117,25 @@ function ProjectDetail({ project, onClose }: { project: ProjectRow; onClose: () 
 
         <div className="p-6 sm:p-9">
           <h3 className="font-display text-4xl leading-tight text-foreground">{project.title}</h3>
-          {project.subtitle ? <p className="mt-1 text-base text-sage-deep">{project.subtitle}</p> : null}
+          {project.subtitle ? (
+            <p className="mt-1 text-base text-sage-deep">{project.subtitle}</p>
+          ) : null}
           <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">
             {[project.role, project.period].filter(Boolean).join(" · ")}
           </p>
 
           {project.summary ? (
-            <p className="mt-6 text-base leading-relaxed text-secondary-foreground">{project.summary}</p>
+            <p className="mt-6 text-base leading-relaxed text-secondary-foreground">
+              {project.summary}
+            </p>
           ) : null}
 
           <ul className="mt-6 space-y-3">
             {project.bullets.map((bullet, bulletIndex) => (
-              <li key={bulletIndex} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
+              <li
+                key={bulletIndex}
+                className="flex gap-3 text-sm leading-relaxed text-muted-foreground"
+              >
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
                 <span>{bullet}</span>
               </li>
@@ -153,9 +163,9 @@ function ProjectDetail({ project, onClose }: { project: ProjectRow; onClose: () 
                 <button
                   type="button"
                   onClick={(event) => {
-                  event.stopPropagation();
-                  setShowVideo(true);
-                }}
+                    event.stopPropagation();
+                    setShowVideo(true);
+                  }}
                   className="inline-flex items-center gap-2 rounded-full border border-sage bg-accent px-4 py-2 text-sm text-accent-foreground transition-transform hover:-translate-y-0.5"
                 >
                   <Play className="h-3.5 w-3.5" /> Watch demo
@@ -214,7 +224,8 @@ function ProjectCard({ project, onOpen }: { project: ProjectRow; onOpen: () => v
       animate={{ rotateX: tilt.x, rotateY: tilt.y }}
       transition={{ type: "spring", stiffness: 160, damping: 18 }}
       style={{ transformPerspective: 1000 }}
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-shadow hover:shadow-lift"
+      data-tilt
+      className="glass group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl transition-shadow hover:shadow-lift"
       onClick={onOpen}
       role="button"
       tabIndex={0}
@@ -261,7 +272,9 @@ function ProjectCard({ project, onOpen }: { project: ProjectRow; onOpen: () => v
         </div>
 
         {project.summary ? (
-          <p className="mt-5 text-base leading-relaxed text-secondary-foreground">{project.summary}</p>
+          <p className="mt-5 text-base leading-relaxed text-secondary-foreground">
+            {project.summary}
+          </p>
         ) : null}
 
         <ul className="mt-5 space-y-3">

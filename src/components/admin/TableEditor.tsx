@@ -8,12 +8,26 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  arrayMove,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, Eye, EyeOff, GripVertical, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button, Field, LinesInput, MediaField, MediaListField, TextArea, TextInput, cleanLines } from "./ui";
+import {
+  Button,
+  Field,
+  LinesInput,
+  MediaField,
+  MediaListField,
+  TextArea,
+  TextInput,
+  cleanLines,
+} from "./ui";
 
 export type FieldDef = {
   key: string;
@@ -55,7 +69,8 @@ function SortableRow({
     setSaving(true);
     const payload: Record<string, unknown> = { is_visible: row.is_visible };
     for (const field of fields) {
-      payload[field.key] = field.type === "lines" ? cleanLines(row[field.key] as string[]) : row[field.key];
+      payload[field.key] =
+        field.type === "lines" ? cleanLines(row[field.key] as string[]) : row[field.key];
     }
     const { error } = await db.from(table).update(payload).eq("id", row.id);
     setSaving(false);
@@ -141,9 +156,15 @@ function SortableRow({
                     onChange={(next) => set(field.key, next)}
                   />
                 ) : field.type === "textarea" ? (
-                  <TextArea value={(value as string) ?? ""} onChange={(next) => set(field.key, next)} />
+                  <TextArea
+                    value={(value as string) ?? ""}
+                    onChange={(next) => set(field.key, next)}
+                  />
                 ) : (
-                  <TextInput value={(value as string) ?? ""} onChange={(next) => set(field.key, next)} />
+                  <TextInput
+                    value={(value as string) ?? ""}
+                    onChange={(next) => set(field.key, next)}
+                  />
                 )}
               </Field>
             );
@@ -227,7 +248,10 @@ export function TableEditor({
 
       <div className="mt-5">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={local.map((row) => row.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext
+            items={local.map((row) => row.id)}
+            strategy={verticalListSortingStrategy}
+          >
             <div className="space-y-3">
               {local.map((row) => (
                 <SortableRow
@@ -237,7 +261,9 @@ export function TableEditor({
                   table={table}
                   labelKey={labelKey}
                   onLocalChange={(next) =>
-                    setLocal((current) => current.map((item) => (item.id === next.id ? next : item)))
+                    setLocal((current) =>
+                      current.map((item) => (item.id === next.id ? next : item)),
+                    )
                   }
                   onRefresh={refresh}
                 />

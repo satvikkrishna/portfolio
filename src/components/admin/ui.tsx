@@ -95,7 +95,6 @@ export function cleanLines(lines: string[]) {
   return (lines ?? []).map((line) => line.trim()).filter(Boolean);
 }
 
-
 export function Button({
   children,
   onClick,
@@ -167,7 +166,11 @@ export function MediaField({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" onClick={() => inputRef.current?.click()} disabled={busy}>
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Upload className="h-3.5 w-3.5" />
+            )}
             Upload
           </Button>
           {value ? (
@@ -236,7 +239,9 @@ export function MediaListField({
       for (const file of files) {
         const ext = file.name.split(".").pop() ?? "bin";
         const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from("media").upload(path, file, { upsert: false });
+        const { error } = await supabase.storage
+          .from("media")
+          .upload(path, file, { upsert: false });
         if (error) throw error;
         paths.push(path);
       }
@@ -262,7 +267,11 @@ export function MediaListField({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" onClick={() => inputRef.current?.click()} disabled={busy}>
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Upload className="h-3.5 w-3.5" />
+            )}
             Add images
           </Button>
           {value.length > 0 ? (
@@ -348,10 +357,18 @@ function MediaListRow({
         <TextInput value={value} onChange={onChange} />
       </div>
       <div className="flex shrink-0 flex-col gap-1">
-        <button onClick={onUp} aria-label="Move up" className="text-muted-foreground hover:text-foreground">
+        <button
+          onClick={onUp}
+          aria-label="Move up"
+          className="text-muted-foreground hover:text-foreground"
+        >
           <ChevronUp className="h-4 w-4" />
         </button>
-        <button onClick={onDown} aria-label="Move down" className="text-muted-foreground hover:text-foreground">
+        <button
+          onClick={onDown}
+          aria-label="Move down"
+          className="text-muted-foreground hover:text-foreground"
+        >
           <ChevronDown className="h-4 w-4" />
         </button>
       </div>

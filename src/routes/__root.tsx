@@ -14,8 +14,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeStyle } from "@/components/site/ThemeStyle";
 
-
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -90,6 +88,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      ...(import.meta.env["VITE_SUPABASE_URL"]
+        ? [
+            {
+              rel: "preconnect",
+              href: import.meta.env["VITE_SUPABASE_URL"] as string,
+              crossOrigin: "anonymous" as const,
+            },
+          ]
+        : []),
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -131,6 +138,4 @@ function RootComponent() {
       <Toaster />
     </QueryClientProvider>
   );
-
 }
-
